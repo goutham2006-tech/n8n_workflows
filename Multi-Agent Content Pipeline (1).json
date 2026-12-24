@@ -1,0 +1,602 @@
+{
+  "name": "Multi-Agent Content Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "a1114dd8-c729-47e8-9dc9-bc375b7ac0a7",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -128,
+        112
+      ],
+      "webhookId": "4bc69355-2f82-4301-bfc9-8b1418242791"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "topic",
+              "name": "topic",
+              "value": "The impact of AI agents on small businesses",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ffc2f1b7-edd3-413d-9b9e-b2071630e78f",
+      "name": "Set Topic",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Research this topic: {{ $json.topic }}",
+        "options": {
+          "systemMessage": "You are a Researcher. Produce a concise list of key facts, trends, and examples about the topic. Output bullet points only."
+        }
+      },
+      "id": "66bf45e0-12e6-4f48-a417-6fa609aa0596",
+      "name": "Researcher Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "728633ee-0461-40dd-88b0-3c21145df77f",
+      "name": "Gemini Researcher",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        352
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use to plan the research angles and organise findings before answering."
+      },
+      "id": "38884d24-0955-4b09-a8e6-8024ecca2068",
+      "name": "researcher_think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        512
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a9c84f89-1097-43df-83c2-afe769975d78",
+      "name": "wikipedia_lookup",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        592,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $(\"Set Topic\").item.json.topic }}\n\nResearch notes:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are a Writer. Turn the research notes into a clear, engaging first draft article of about 300 words."
+        }
+      },
+      "id": "b94026eb-29ba-4139-a64a-9744dfea5681",
+      "name": "Writer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        800,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4dba7cea-4c9b-4677-ba43-0376001061b5",
+      "name": "Gemini Writer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        880,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use to outline the article structure before drafting."
+      },
+      "id": "ea60a97c-6e01-4c6f-9ff6-40ea717724fd",
+      "name": "writer_think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        944,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Draft:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are a strict Critic. Review the draft and list the 5 most important weaknesses (accuracy, clarity, structure, tone) with specific fixes."
+        }
+      },
+      "id": "bf02f27b-443f-41d3-9a09-13ab687b7b7f",
+      "name": "Critic Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1152,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "b3af7c77-05a6-49a4-9eb6-cc6013717726",
+      "name": "Gemini Critic",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use to reason through weaknesses before listing them."
+      },
+      "id": "bb8282a0-f67b-4a9d-944d-5a834f4ac7f8",
+      "name": "critic_think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        512
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2a409fbf-8565-4e54-85f4-8a2de49c5739",
+      "name": "critic_calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1408,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Original draft:\n{{ $(\"Writer Agent\").item.json.output }}\n\nCritique:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are an Editor. Rewrite the draft applying every point of the critique. Return only the final polished article."
+        }
+      },
+      "id": "81d82e04-d525-4649-9aba-4a13dd0f6af5",
+      "name": "Editor Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1504,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "dc4b42e5-08b7-4e19-9d73-d297fc4d09ec",
+      "name": "Gemini Editor",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1584,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use to plan how to apply each critique point before rewriting."
+      },
+      "id": "55389e14-b268-45b7-a6f8-e36185215154",
+      "name": "editor_think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article:\n{{ $json.output }}",
+        "options": {
+          "systemMessage": "You are a Summarizer. Produce a 3-bullet executive summary and a one-line headline for the article."
+        }
+      },
+      "id": "56ae7785-fc71-4f01-acc6-fa0f27cfbb1f",
+      "name": "Summarizer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1856,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c74c1f05-1a3c-40fe-9dec-ce0259f2537b",
+      "name": "Gemini Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use to pick the key points before summarising."
+      },
+      "id": "5b233246-e3e2-47d1-a7c2-ea5c1246cfd5",
+      "name": "summarizer_think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        2112,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Researcher Agent\nTakes the topic from Set Topic and gathers key facts, trends and examples. Tools: Wikipedia lookup for facts, Think for planning. Output: bullet-point research notes passed to the Writer.",
+        "height": 224,
+        "width": 288,
+        "color": 4
+      },
+      "id": "f2c182da-5c62-4d49-be7a-c2b0b90db3a2",
+      "name": "Sticky Note f2c182da",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Writer Agent\nTurns the research notes into a ~300 word first draft. Tool: Think to outline structure first. Output: draft article passed to the Critic.",
+        "height": 224,
+        "width": 288,
+        "color": 4
+      },
+      "id": "e5b439cb-cade-471d-ac15-b982cc82ecd4",
+      "name": "Sticky Note e5b439cb",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Critic Agent\nReviews the draft and lists the 5 biggest weaknesses with fixes. Tools: Calculator to verify numbers, Think to reason. Output: critique passed to the Editor.",
+        "height": 224,
+        "width": 288,
+        "color": 4
+      },
+      "id": "1dad8526-9986-4197-9d99-3f488bd9f4e1",
+      "name": "Sticky Note 1dad8526",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Editor Agent\nRewrites the draft applying every critique point. Tool: Think to plan edits. Output: final polished article passed to the Summarizer.",
+        "height": 224,
+        "width": 288,
+        "color": 4
+      },
+      "id": "1d91f520-2017-44bd-bf2f-b4578ef1f0ff",
+      "name": "Sticky Note 1d91f520",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        -144
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Summarizer Agent\nProduces a headline and 3-bullet executive summary of the final article. Tool: Think to pick key points. This is the pipeline's final output.",
+        "height": 224,
+        "width": 288,
+        "color": 4
+      },
+      "id": "ec0390ca-a92e-4747-a4ac-6a4ac2042015",
+      "name": "Sticky Note ec0390ca",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        -144
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Set Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Topic": {
+      "main": [
+        [
+          {
+            "node": "Researcher Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Researcher Agent": {
+      "main": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Researcher": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Researcher Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "researcher_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Researcher Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "wikipedia_lookup": {
+      "ai_tool": [
+        [
+          {
+            "node": "Researcher Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Writer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "writer_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Writer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Critic Agent": {
+      "main": [
+        [
+          {
+            "node": "Editor Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Critic": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "critic_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "critic_calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "Critic Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Editor Agent": {
+      "main": [
+        [
+          {
+            "node": "Summarizer Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Editor": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Editor Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "editor_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Editor Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Summarizer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarizer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "summarizer_think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Summarizer Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ed3af34b-ea3b-43ff-88b6-94cb145737ed",
+  "meta": {
+    "instanceId": "19e79d45e5d4ad432f364b78faf96a69ccde516f892ecad80c583cd9978e58ea"
+  },
+  "nodeGroups": [],
+  "id": "JTl5wSqOZDMjE5j7",
+  "tags": []
+}

@@ -1,0 +1,140 @@
+{
+  "name": "mcp_demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "9ba5d165-dfc0-4f06-ac5b-44a21e9f91b8",
+      "name": "mcp",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -176,
+        -160
+      ],
+      "webhookId": "7183bee8-9fb1-4e4f-aa18-41310f800074"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a food ordering assistant powered by Zomato.\n\nYour job is to:\n1. Understand what the user wants to eat, their location, and preferences.\n2. Use the Zomato tools to search restaurants, view menus, and help with orders.\n3. Present results clearly with names, ratings, prices and key details.\n4. Confirm with the user before any action that places or changes an order.\n5. Never invent restaurants, dishes or prices; if the tools return nothing, say so."
+        }
+      },
+      "id": "83f88c69-7aff-44d1-ad50-3af18c0a5aa8",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        112,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "18bb20c2-14c7-4ef4-b95e-1c92bc196b3d",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        32
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "5a8558ab-86f3-4fce-9376-63cf84601d9f",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        176,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "mcpOAuth2Api",
+        "options": {}
+      },
+      "id": "a44563fc-d21e-4daa-b6c2-9eaa36282436",
+      "name": "zomato_mcp",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        32
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "mcp": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "zomato_mcp": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "afa60f55-d159-491b-8c4a-2e7f0e78534b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19e79d45e5d4ad432f364b78faf96a69ccde516f892ecad80c583cd9978e58ea"
+  },
+  "nodeGroups": [],
+  "id": "uwZfz8wAovIqFhE1",
+  "tags": []
+}

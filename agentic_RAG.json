@@ -1,0 +1,124 @@
+{
+  "name": "agentic_RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "list",
+          "value": "vector_store_key"
+        }
+      },
+      "id": "39fd4ccd-f9dc-4170-bfe7-4f7e86860d88",
+      "name": "Simple Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        -16
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "344f5af7-6155-4faf-9501-db775e210583",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        176
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        192
+      ],
+      "id": "110ec7e8-41c6-46b0-acf8-62d8d67ced09",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "formTitle": "RAG",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "upload txt"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2fa517c9-a3b8-4006-bec7-788120f9222f",
+      "name": "On form submission",
+      "webhookId": "94506f0e-b2d3-41d9-9823-1d74fc73ff14"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "94af990b-a5b9-4f09-9be5-07d43415fb2c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19e79d45e5d4ad432f364b78faf96a69ccde516f892ecad80c583cd9978e58ea"
+  },
+  "nodeGroups": [],
+  "id": "I9zGNB27VhsUzs0i",
+  "tags": []
+}

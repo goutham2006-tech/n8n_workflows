@@ -1,0 +1,57 @@
+{
+  "name": "calculator-mcp",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        96,
+        224
+      ],
+      "id": "bbeb914b-6a2f-4810-b5fd-cbb1c63781b6",
+      "name": "Calculator"
+    },
+    {
+      "parameters": {
+        "path": "calculator-info"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7ed36308-a173-46ca-b2bf-4841db5fdee4",
+      "name": "MCP Server Trigger",
+      "webhookId": "dbd086ee-24a0-44a5-82d0-70d34cfb23b1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "35721398-a658-41c2-8cd3-27c05fe14b7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19e79d45e5d4ad432f364b78faf96a69ccde516f892ecad80c583cd9978e58ea"
+  },
+  "nodeGroups": [],
+  "id": "OKNuoneB9hMqXiBi",
+  "tags": []
+}

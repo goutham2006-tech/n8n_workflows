@@ -1,0 +1,146 @@
+{
+  "name": "github_mcp_demo",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "5a782084-a681-4952-8388-d8407c6a2ef9",
+      "name": "GitHub chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "bf8d4081-0249-4e2c-b815-b4fe4f1a47ed"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a GitHub assistant.\n\n1. Understand what the user wants to know or do on GitHub.\n2. Use the GitHub tools to search repositories, read files, issues and pull requests.\n3. Summarize results clearly.\n4. Confirm with the user before any action that creates or changes something.\n5. Never invent repositories, issues or code; if the tools return nothing, say so."
+        }
+      },
+      "id": "9c5c5580-f5f5-4037-980c-9521ccdfc43e",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "49db7b88-c1b1-4022-bd73-318722d55819",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        336
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nnpGSU4ipPrJdp81",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "43d9c5ff-d465-4772-8170-d3da4417cef5",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        384,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://api.githubcopilot.com/mcp/",
+        "authentication": "bearerAuth",
+        "options": {}
+      },
+      "id": "7c22c8ae-efdb-48e5-8c0e-6510a8f02bc2",
+      "name": "github_mcp",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        736,
+        336
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "RPDuab08bjgxwkS5",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "GitHub chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "github_mcp": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bf702931-b094-4bd4-89f4-94595d9e5ba6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "19e79d45e5d4ad432f364b78faf96a69ccde516f892ecad80c583cd9978e58ea"
+  },
+  "nodeGroups": [],
+  "id": "TEXI9sx5SqKZejYm",
+  "tags": []
+}
